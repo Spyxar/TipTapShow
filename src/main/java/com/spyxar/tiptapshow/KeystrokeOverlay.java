@@ -27,7 +27,13 @@ public class KeystrokeOverlay /*? <1.21.8 {*/ /*implements HudRenderCallback *//
     public static final int ROW_HEIGHT_SMALL = 20;
 
     @SuppressWarnings("RedundantArrayCreation")
-    public void onHudRender(/*? >=26.1 {*/ GuiGraphicsExtractor context, DeltaTracker tickCounter /*?} else {*/ /*DrawContext context, RenderTickCounter tickCounter *//*?}*/)
+    //? if >=26.4 {
+    public void onHudRender(GuiGraphicsExtractor context)
+    //?} else if >=26.1 {
+    /*public void onHudRender(GuiGraphicsExtractor context, DeltaTracker tickCounter)
+    *///?} else {
+    /*public void onHudRender(DrawContext context, RenderTickCounter tickCounter)
+    *///?}
     {
         TipTapShowConfig config = TipTapShowConfig.CONFIG.instance();
         if (!config.isEnabled)

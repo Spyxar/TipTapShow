@@ -9,8 +9,8 @@ import net.minecraft.client.Minecraft;
 //? if >=26.1 {
 import net.minecraft.client.gui.screens.Screen;
 //?} else {
-/*
-import net.minecraft.client.gui.screen.Screen;
+
+/*import net.minecraft.client.gui.screen.Screen;
  *///?}
 
 import java.awt.*;

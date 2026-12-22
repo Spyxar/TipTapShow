@@ -6,15 +6,23 @@ import com.spyxar.tiptapshow.TipTapShowMod;
 import com.spyxar.tiptapshow.components.Row;
 import net.minecraft.network.chat.Component;
 import net.minecraft.client.Minecraft;
+//? if >=26.4 {
+import net.minecraft.client.gui.narration.NarrationTrigger;
+import net.minecraft.client.gui.GuiPipeline;
+//?}
 //? if >=26.1 {
+import net.minecraft.client.renderer./*? if >=26.4 {*/pipeline.RenderPipelines/*?} else {*/ /*RenderPipelines*//*?}*/;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.resources.Identifier;
 import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.gui.components.Renderable;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.layouts.LayoutElement;
+import net.minecraft.client.gui.narration.NarratableEntry;
 //?} else {
 /*//? if >1.21.5 {
 import net.minecraft.client.gl.RenderPipelines;
@@ -113,7 +121,7 @@ public class PositionGui extends Screen
             TipTapShowMod.LOGGER.error("Client was null, failed to save position and close screen.");
             return;
         }
-        minecraft/*? >=26.2 {*/.gui.setScreen(parent)/*?} else {*/ /*.setScreen(parent) *//*?}*/;
+        minecraft/*? if >=26.2 {*/.gui.setScreen(parent)/*?} else {*/ /*.setScreen(parent) *//*?}*/;
 
         TipTapShowConfig.CONFIG.instance().horizontalSlider = widget.getX() * minecraft.getWindow().getGuiScale();
         TipTapShowConfig.CONFIG.instance().verticalSlider = widget.getY() * minecraft.getWindow().getGuiScale();
@@ -141,14 +149,21 @@ public class PositionGui extends Screen
     *///?}
 
     @Override
-    //? if >=26.1 {
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta)
+    //? if >=26.4 {
+    public void extractRenderState(GuiGraphicsExtractor graphics)
+    {
+        super.extractBackground(graphics);
+        widget.extractRenderState(graphics);
+        super.extractRenderState(graphics);
+    }
+    //?} else if >=26.1 {
+    /*public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta)
     {
         super.extractBackground(context, mouseX, mouseY, delta);
         widget.extractRenderState(context, mouseX, mouseY, delta);
         super.extractRenderState(context, mouseX, mouseY, delta);
     }
-    //?} else {
+    *///?} else {
     /*public void render(DrawContext context, int mouseX, int mouseY, float delta)
     {
         super.renderBackground(context, mouseX, mouseY, delta);
@@ -160,11 +175,16 @@ public class PositionGui extends Screen
     *///?}
 
     @Override
-    //? if >=26.1 {
-    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta)
+    //? if >=26.4 {
+    public void extractBackground(GuiGraphicsExtractor graphics)
+    {
+
+    }
+    //?} else if >=26.1 {
+    /*public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta)
     {
     }
-    //?} else {
+    *///?} else {
     /*public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta)
     {
     }
@@ -202,7 +222,7 @@ public class PositionGui extends Screen
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubled)
     {
-        if (event.button() == /*? >=26.3 {*/ InputConstants.MOUSE_BUTTON_LEFT /*?} else {*/ /*0 *//*?}*/)
+        if (event.button() == /*? if >=26.3 {*/ InputConstants.MOUSE_BUTTON_LEFT /*?} else {*/ /*0 *//*?}*/)
         {
             if (isHoveringOverWidget(event.x(), event.y()))
             {
@@ -218,7 +238,7 @@ public class PositionGui extends Screen
     @Override
     public boolean mouseReleased(MouseButtonEvent event)
     {
-        if (event.button() == /*? >=26.3 {*/ InputConstants.MOUSE_BUTTON_LEFT /*?} else {*/ /*0 *//*?}*/ && dragging)
+        if (event.button() == /*? if >=26.3 {*/ InputConstants.MOUSE_BUTTON_LEFT /*?} else {*/ /*0 *//*?}*/ && dragging)
         {
             dragging = false;
         }
@@ -284,7 +304,7 @@ public class PositionGui extends Screen
     }
 
     //? if >=26.1 {
-    class PositionWidget implements net.minecraft.client.gui.components.Renderable, net.minecraft.client.gui.components.events.GuiEventListener, net.minecraft.client.gui.layouts.LayoutElement, net.minecraft.client.gui.narration.NarratableEntry
+    class PositionWidget implements Renderable, GuiEventListener, LayoutElement, NarratableEntry
     {
         protected int width;
         protected int height;
@@ -303,9 +323,19 @@ public class PositionGui extends Screen
         }
 
         @Override
-        public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta)
+        //? if >=26.4 {
+        public void extractRenderState(GuiGraphicsExtractor graphics)
+        //?} else {
+        /*public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta)
+        *///?}
         {
-            this.hovered = mouseX >= this.getX() && mouseY >= this.getY() && mouseX < this.getX() + this.width && mouseY < this.getY() + this.height;
+            //? if >=26.4 {
+            // Too lazy to write conditions for context
+            GuiGraphicsExtractor context = graphics;
+            this.hovered = graphics.mouseX() >= this.getX() && graphics.mouseY() >= this.getY() && graphics.mouseX() < this.getX() + this.width && graphics.mouseY() < this.getY() + this.height;
+            //?} else {
+            /*this.hovered = mouseX >= this.getX() && mouseY >= this.getY() && mouseX < this.getX() + this.width && mouseY < this.getY() + this.height;
+            *///?}
 
             TipTapShowConfig config = TipTapShowConfig.CONFIG.instance();
             Minecraft client = Minecraft.getInstance();
@@ -364,16 +394,16 @@ public class PositionGui extends Screen
 
             context.fill(this.x, this.y, this.x + updatedRowWidth, rows.getLast().getY() + rows.getLast().getHeight(), 0x373dff47);
             Identifier texture = Identifier.parse(TipTapShowMod.MOD_ID + ":textures/positionguitexture.png");
-            context.blit(RenderPipelines.GUI_TEXTURED, texture, this.x - 4, this.y - 4,
+            context.blit(/*? if >=26.4 {*/GuiPipeline.TEXTURED/*?} else {*/ /*RenderPipelines.GUI_TEXTURED*//*?}*/, texture, this.x - 4, this.y - 4,
                     0, 0,
                     16, 16, 6, 6, 16, 16);
-            context.blit(RenderPipelines.GUI_TEXTURED, texture, this.x + this.width - 12, this.y - 4,
+            context.blit(/*? if >=26.4 {*/GuiPipeline.TEXTURED/*?} else {*/ /*RenderPipelines.GUI_TEXTURED*//*?}*/, texture, this.x + this.width - 12, this.y - 4,
                     10, 0,
                     16, 16, 6, 6, 16, 16);
-            context.blit(RenderPipelines.GUI_TEXTURED, texture, this.x - 4, this.y + this.height - 9,
+            context.blit(/*? if >=26.4 {*/GuiPipeline.TEXTURED/*?} else {*/ /*RenderPipelines.GUI_TEXTURED*//*?}*/, texture, this.x - 4, this.y + this.height - 9,
                     0, 10,
                     16, 16, 6, 6, 16, 16);
-            context.blit(RenderPipelines.GUI_TEXTURED, texture, this.x + this.width - 12, this.y + this.height - 9,
+            context.blit(/*? if >=26.4 {*/GuiPipeline.TEXTURED/*?} else {*/ /*RenderPipelines.GUI_TEXTURED*//*?}*/, texture, this.x + this.width - 12, this.y + this.height - 9,
                     10, 10,
                     16, 16, 6, 6, 16, 16);
         }
@@ -408,7 +438,11 @@ public class PositionGui extends Screen
         }
 
         @Override
-        public NarrationPriority narrationPriority()
+        //? if >=26.4 {
+        public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger)
+            //?} else {
+            /*public NarrationPriority narrationPriority()
+             *///?}
         {
             if (this.isFocused())
             {
