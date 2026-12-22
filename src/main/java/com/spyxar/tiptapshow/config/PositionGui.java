@@ -29,12 +29,18 @@ public class PositionGui extends Screen
     private int dragY;
 
     private final Screen parent;
+    private final Runnable onPositionSaved;
 
-    //ToDo: Use Component.translatable
     public PositionGui(Screen previous)
     {
-        super(Component.literal("Positioning"));
-        parent = previous;
+        this(previous, () -> {});
+    }
+
+    public PositionGui(Screen previous, Runnable onPositionSaved)
+    {
+        super(Component.translatable("key.tiptapshow.openposition"));
+        this.parent = previous;
+        this.onPositionSaved = onPositionSaved;
     }
 
     @Override
@@ -55,6 +61,7 @@ public class PositionGui extends Screen
         TipTapShowConfig.CONFIG.instance().horizontalSlider = overlayX * getGuiScale();
         TipTapShowConfig.CONFIG.instance().verticalSlider = overlayY * getGuiScale();
         TipTapShowConfig.CONFIG.save();
+        onPositionSaved.run();
 
         minecraft.gui.setScreen(parent);
     }
