@@ -90,7 +90,7 @@ java {
 tasks.jar {
     inputs.property("archivesName", project.base.archivesName)
 
-    from("LICENSE") {
+    from(rootProject.file("LICENSE")) {
         rename { name ->
             "${name}_${inputs.properties["archivesName"]}"
         }
