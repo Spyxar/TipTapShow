@@ -1,39 +1,23 @@
-//~ minecraft_minecraftclient
 package com.spyxar.tiptapshow;
 
 import com.spyxar.tiptapshow.components.Row;
 import com.spyxar.tiptapshow.config.PositionGui;
 import com.spyxar.tiptapshow.config.TipTapShowConfig;
-import net.minecraft.client.Minecraft;
-//? if <1.21.8
-//import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
-//? if >=26.1 {
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-//?} else {
-/*import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.render.RenderTickCounter;
-*///?}
 
 import java.util.ArrayList;
+import java.util.List;
 
-public class KeystrokeOverlay /*? <1.21.8 {*/ /*implements HudRenderCallback *//*?}*/
+public class KeystrokeOverlay
 {
     public static final int ROW_SEPARATOR_SIZE = 1;
     public static final int ROW_WIDTH = 77;
     public static final int ROW_HEIGHT_NORMAL = 25;
     public static final int ROW_HEIGHT_SMALL = 20;
 
-    @SuppressWarnings("RedundantArrayCreation")
-    //? if >=26.4 {
     public void onHudRender(GuiGraphicsExtractor context)
-    //?} else if >=26.1 {
-    /*public void onHudRender(GuiGraphicsExtractor context, DeltaTracker tickCounter)
-    *///?} else {
-    /*public void onHudRender(DrawContext context, RenderTickCounter tickCounter)
-    *///?}
     {
         TipTapShowConfig config = TipTapShowConfig.CONFIG.instance();
         if (!config.isEnabled)
@@ -48,16 +32,15 @@ public class KeystrokeOverlay /*? <1.21.8 {*/ /*implements HudRenderCallback *//
             return;
         }
 
-        //? if >=26.1 {
         if (!config.renderInDebugHud && client.getDebugOverlay().showDebugScreen())
         {
             return;
         }
-        if (client/*? >=26.2 {*/.gui.screen()/*?} else {*/ /*.screen *//*?}*/ instanceof PositionGui)
+        if (client.gui.screen() instanceof PositionGui)
         {
             return;
         }
-        if (!config.renderInGui && client/*? >=26.2 {*/.gui.screen()/*?} else {*/ /*.screen *//*?}*/ != null)
+        if (!config.renderInGui && client.gui.screen() != null)
         {
             return;
         }
@@ -65,100 +48,51 @@ public class KeystrokeOverlay /*? <1.21.8 {*/ /*implements HudRenderCallback *//
         {
             return;
         }
-        if (client/*? >=26.2 {*/.gui.hud.isHidden()/*?} else {*/ /*.options.hideGui *//*?}*/)
+        if (client./*? if >=26.2 {*/gui.hud.isHidden()/*?} else {*/ /*options.hideGui*//*?}*/)
         {
             return;
         }
-        //?} else {
-        /*if (!config.renderInDebugHud && client.getDebugHud().shouldShowDebugHud())
-        {
-            return;
-        }
-        if (client.currentScreen instanceof PositionGui)
-        {
-            return;
-        }
-        if (!config.renderInGui && client.currentScreen != null)
-        {
-            return;
-        }
-        if (!config.renderWhenPlayerListOpen && client.options.playerListKey.isPressed() && !client.isConnectedToLocalServer())
-        {
-            return;
-        }
-        if (client.options.hudHidden)
-        {
-            return;
-        }
-        *///?}
 
-        ArrayList<Row> unfinishedRows = new ArrayList<>();
-        //? if >=26.1 {
-        int x = config.horizontalSlider / client.getWindow().getGuiScale();
-        //?} else if <1.21.8 {
-        /*int x = (int) (config.horizontalSlider / client.getWindow().getScaleFactor());
-        *///?} else {
-        /*int x = config.horizontalSlider / client.getWindow().getScaleFactor();
-        *///?}
-        int updatedRowWidth = (int) (ROW_WIDTH * config.displayFactor);
-        int updatedRowHeightNormal = (int) (ROW_HEIGHT_NORMAL * config.displayFactor);
-        int updatedRowHeightSmall = (int) (ROW_HEIGHT_SMALL * config.displayFactor);
-        while ((updatedRowWidth - 2) % 3 != 0 || (updatedRowWidth - 1) % 2 != 0)
+        int guiScale = (int) client.getWindow().getGuiScale();
+        for (Row row : createRows(config.horizontalSlider / guiScale, config.verticalSlider / guiScale))
         {
-            updatedRowWidth++;
+            row.draw(context);
         }
-        //? if >=26.1 {
+    }
+
+    public static List<Row> createRows(int x, int y)
+    {
+        TipTapShowConfig config = TipTapShowConfig.CONFIG.instance();
+        var options = Minecraft.getInstance().options;
+
+        int width = (int) (ROW_WIDTH * config.displayFactor);
+        int heightNormal = (int) (ROW_HEIGHT_NORMAL * config.displayFactor);
+        int heightSmall = (int) (ROW_HEIGHT_SMALL * config.displayFactor);
+        while ((width - 2) % 3 != 0 || (width - 1) % 2 != 0)
+        {
+            width++;
+        }
+
+        List<Row> rows = new ArrayList<>();
         if (config.showMovement)
         {
-            unfinishedRows.add(new Row(x, 0, updatedRowWidth, updatedRowHeightNormal, new KeyMapping[]{null, client.options.keyUp, null}));
-            unfinishedRows.add(new Row(x, 0, updatedRowWidth, updatedRowHeightNormal, new KeyMapping[]{client.options.keyLeft, client.options.keyDown, client.options.keyRight}));
+            addRow(rows, x, y, width, heightNormal, null, options.keyUp, null);
+            addRow(rows, x, y, width, heightNormal, options.keyLeft, options.keyDown, options.keyRight);
         }
         if (config.showClick)
         {
-            unfinishedRows.add(new Row(x, 0, updatedRowWidth, updatedRowHeightNormal, new KeyMapping[]{client.options.keyAttack, client.options.keyUse}));
+            addRow(rows, x, y, width, heightNormal, options.keyAttack, options.keyUse);
         }
         if (config.showJump)
         {
-            unfinishedRows.add(new Row(x, 0, updatedRowWidth, updatedRowHeightSmall, new KeyMapping[]{client.options.keyJump}));
+            addRow(rows, x, y, width, heightSmall, options.keyJump);
         }
-        //?} else {
-        /*if (config.showMovement)
-        {
-            unfinishedRows.add(new Row(x, 0, updatedRowWidth, updatedRowHeightNormal, new KeyBinding[]{null, client.options.forwardKey, null}));
-            unfinishedRows.add(new Row(x, 0, updatedRowWidth, updatedRowHeightNormal, new KeyBinding[]{client.options.leftKey, client.options.backKey, client.options.rightKey}));
-        }
-        if (config.showClick)
-        {
-            unfinishedRows.add(new Row(x, 0, updatedRowWidth, updatedRowHeightNormal, new KeyBinding[]{client.options.attackKey, client.options.useKey}));
-        }
-        if (config.showJump)
-        {
-            unfinishedRows.add(new Row(x, 0, updatedRowWidth, updatedRowHeightSmall, new KeyBinding[]{client.options.jumpKey}));
-        }
-        *///?}
+        return rows;
+    }
 
-        ArrayList<Row> rows = new ArrayList<>();
-        //Height calculations
-        for (int i = 0; i < unfinishedRows.size(); i++)
-        {
-            Row row = unfinishedRows.get(i);
-            //? if >=26.1 {
-            int height = (config.verticalSlider / client.getWindow().getGuiScale()) + ROW_SEPARATOR_SIZE * i;
-            //?} else if <1.21.8 {
-            /*int height = (int) ((config.verticalSlider / client.getWindow().getScaleFactor()) + ROW_SEPARATOR_SIZE * i);
-            *///?} else {
-            /*int height = (config.verticalSlider / client.getWindow().getScaleFactor()) + ROW_SEPARATOR_SIZE * i;
-             *///?}
-            for (int j = 0; j < i; j++)
-            {
-                height += rows.get(j).getHeight();
-            }
-            row.setY(height);
-            rows.add(row);
-        }
-        for (Row row : rows)
-        {
-            row.render(context);
-        }
+    private static void addRow(List<Row> rows, int x, int y, int width, int height, KeyMapping... keys)
+    {
+        int rowY = rows.isEmpty() ? y : rows.getLast().getBottom() + ROW_SEPARATOR_SIZE;
+        rows.add(new Row(x, rowY, width, height, keys));
     }
 }

@@ -1,5 +1,3 @@
-//~ identifier
-//~ component_text
 package com.spyxar.tiptapshow.config;
 
 import com.spyxar.tiptapshow.TipTapShowMod;
@@ -20,7 +18,7 @@ import java.util.List;
 public class TipTapShowConfig
 {
     public static ConfigClassHandler<TipTapShowConfig> CONFIG = ConfigClassHandler.createBuilder(TipTapShowConfig.class)
-            .id(Identifier./*? >=26.1 {*/fromNamespaceAndPath/*?} else {*/ /*of *//*?}*/(TipTapShowMod.MOD_ID, "config"))
+            .id(Identifier.fromNamespaceAndPath(TipTapShowMod.MOD_ID, "config"))
             .serializer(config -> GsonConfigSerializerBuilder.create(config)
                     .setPath(FabricLoader.getInstance().getConfigDir().resolve("tiptapshow.json5"))
                     .setJson5(true)

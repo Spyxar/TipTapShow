@@ -6,7 +6,6 @@ pluginManagement {
         maven(url = "https://maven.kikugie.dev/snapshots")
     }
     plugins {
-        id("fabric-loom") version providers.gradleProperty("loom_version").get()
         id("net.fabricmc.fabric-loom") version providers.gradleProperty("loom_version").get()
     }
 }
@@ -16,14 +15,8 @@ plugins {
 }
 
 stonecutter {
-    centralScript = "build.gradle.kts"
-
     create(rootProject) {
-        versions("1.21.11", "1.21.10", "1.21.8", "1.21.4")
-        version("26.1.2").buildscript("unobfuscated.gradle.kts")
-        version("26.2").buildscript("unobfuscated.gradle.kts")
-        version("26.3").buildscript("unobfuscated.gradle.kts")
-        version("26.4.1").buildscript("unobfuscated.gradle.kts")
+        versions("26.4.1", "26.3", "26.2", "26.1.2", "1.21.11", "1.21.10", "1.21.8", "1.21.4")
         vcsVersion = "26.4.1"
     }
 }

@@ -1,25 +1,12 @@
-//~ component_text
-//~ minecraft_minecraftclient
 package com.spyxar.tiptapshow.components;
 
 import com.spyxar.tiptapshow.ClickCounter;
 import com.spyxar.tiptapshow.config.TipTapShowConfig;
-import net.minecraft.network.chat.Component;
-import net.minecraft.client.Minecraft;
-//? if >=26.1 {
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.input.MouseButtonInfo;
-//?} else {
-/*//? if >=1.21.9 {
-import net.minecraft.client.gui.Click;
-import net.minecraft.client.input.MouseInput;
-//?}
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.option.KeyBinding;
-*///?}
+import net.minecraft.network.chat.Component;
 
 import java.awt.*;
 import java.util.HashMap;
@@ -28,31 +15,19 @@ import java.util.Map;
 public class RenderableButton
 {
     private final int x;
-    public int y;
+    private final int y;
     private final int width;
     private final int height;
 
-    //? if >=26.1 {
     private final KeyMapping key;
-    //?} else {
-    /*private final KeyBinding key;
-     *///?}
     private final String displayComponent;
-
-    //? if >=26.1 {
-    private static final MouseButtonEvent leftClick = new MouseButtonEvent(0, 0, new MouseButtonInfo(0, 0));
-    private static final MouseButtonEvent rightClick = new MouseButtonEvent(0, 0, new MouseButtonInfo(1, 0));
-    //?} else if >1.21.9 {
-    /*private static final Click leftClick = new Click(0, 0, new MouseInput(0, 0));
-    private static final Click rightClick = new Click(0, 0, new MouseInput(1, 0));
-    *///?}
 
     private static final Map<String, Integer> cachedRainbowColors = new HashMap<>();
 
     private static long lastUsedRainbowMillis = 0;
     private static int rainbowFramesSkipped = 0;
 
-    public RenderableButton(int x, int y, int width, int height, /*? >=26.1 {*/ KeyMapping /*?} else {*/ /*KeyBinding *//*?}*/ key)
+    public RenderableButton(int x, int y, int width, int height, KeyMapping key)
     {
         this.x = x;
         this.y = y;
@@ -62,9 +37,9 @@ public class RenderableButton
         this.displayComponent = getDisplayComponent(key);
     }
 
-    public void render(/*? >=26.1 {*/ GuiGraphicsExtractor /*?} else {*/ /*DrawContext *//*?}*/ context)
+    public void draw(GuiGraphicsExtractor context)
     {
-        boolean isPressed = key./*? >=26.1 {*/ isDown() /*?} else {*/ /*isPressed() *//*?}*/;
+        boolean isPressed = key.isDown();
         int fillColor = isPressed ? TipTapShowConfig.CONFIG.instance().pressedBackgroundColor.getRGB() : TipTapShowConfig.CONFIG.instance().backgroundColor.getRGB();
         int textColor;
         if (TipTapShowConfig.CONFIG.instance().rainbowMode)
@@ -107,11 +82,7 @@ public class RenderableButton
             return;
         }
 
-        //? if >=26.1 {
-        var client = Minecraft.getInstance();
-        //?} else {
-        /*Minecraft client = Minecraft.getInstance();
-         *///?}
+        Font font = Minecraft.getInstance().font;
 
         //ToDo:
         // When in GUI scale 1, the RMB + CPS doesn't render correctly, not sure what causes it or how to fix
@@ -123,38 +94,23 @@ public class RenderableButton
             String[] splitComponent = displayComponent.split("\n", 2);
             String firstLine = splitComponent[0];
             String secondLine = splitComponent[1];
-            //? if >=26.1 {
-            float firstLineX = width / 2F + x - client.font.width(firstLine) / 2F;
-            float secondLineX = width / 2F + x - client.font.width(secondLine) / 2F;
-            float lineY = height / 2F + y - client.font.lineHeight * 2 / 2F;
+            float firstLineX = width / 2F + x - font.width(firstLine) / 2F;
+            float secondLineX = width / 2F + x - font.width(secondLine) / 2F;
+            float lineY = height / 2F + y - font.lineHeight * 2 / 2F;
 
             renderComponent(context, firstLine, firstLineX, lineY, textColor);
-            renderComponent(context, secondLine, secondLineX, lineY + client.font.lineHeight, textColor);
-            //?} else {
-            /*float firstLineX = width / 2F + x - client.textRenderer.getWidth(firstLine) / 2F;
-            float secondLineX = width / 2F + x - client.textRenderer.getWidth(secondLine) / 2F;
-            float lineY = height / 2F + y - client.textRenderer.fontHeight * 2 / 2F;
-
-            renderComponent(context, firstLine, firstLineX, lineY, textColor);
-            renderComponent(context, secondLine, secondLineX, lineY + client.textRenderer.fontHeight, textColor);
-            *///?}
+            renderComponent(context, secondLine, secondLineX, lineY + font.lineHeight, textColor);
             return;
         }
 
-        //? if >=26.1 {
-        int letterWidth = client.font.width(displayComponent);
+        int letterWidth = font.width(displayComponent);
         float lineX = width / 2F + x - letterWidth / 2F;
-        float lineY = height / 2F + y - client.font.lineHeight / 2F;
-        //?} else {
-        /*int letterWidth = client.textRenderer.getWidth(displayComponent);
-        float lineX = width / 2F + x - letterWidth / 2F;
-        float lineY = height / 2F + y - client.textRenderer.fontHeight / 2F;
-        *///?}
+        float lineY = height / 2F + y - font.lineHeight / 2F;
 
         renderComponent(context, displayComponent, lineX, lineY, textColor);
     }
 
-    private static void renderJump(/*? >=26.1 {*/ GuiGraphicsExtractor /*?} else {*/ /*DrawContext *//*?}*/ context, RenderableButton button, int textColor)
+    private static void renderJump(GuiGraphicsExtractor context, RenderableButton button, int textColor)
     {
         int letterWidth = (int) (button.width * 0.6);
         float lineX = button.width / 2F + button.x;
@@ -162,156 +118,48 @@ public class RenderableButton
         context.fill(Math.round(lineX - letterWidth / 2F), (int) lineY - 1, Math.round(lineX + letterWidth / 2F), (int) lineY, textColor);
     }
 
-    private static void renderComponent(/*? >=26.1 {*/ GuiGraphicsExtractor /*?} else {*/ /*DrawContext *//*?}*/ context, String text, float lineX, float lineY, int textColor)
+    private static void renderComponent(GuiGraphicsExtractor context, String text, float lineX, float lineY, int textColor)
     {
-        //? if >=26.1 {
-        Font font = Minecraft.getInstance().font;
-        if (TipTapShowConfig.CONFIG.instance().keyShadow)
-        {
-            context.text(font, text, (int) lineX, (int) lineY, textColor, true);
-            return;
-        }
-        context.text(font, text, (int) lineX, (int) lineY, textColor, false);
-        //?} else {
-        /*if (TipTapShowConfig.CONFIG.instance().keyShadow)
-        {
-            context.drawComponentWithShadow(Minecraft.getInstance().textRenderer, Component.of(text), (int) lineX, (int) lineY, textColor);
-            return;
-        }
-        context.drawComponent(Minecraft.getInstance().textRenderer, text, (int) lineX, (int) lineY, textColor, false);
-        *///?}
+        context.text(Minecraft.getInstance().font, text, (int) lineX, (int) lineY, textColor, TipTapShowConfig.CONFIG.instance().keyShadow);
     }
 
-    //? if >=26.1 {
     private static String getDisplayComponent(KeyMapping key)
     {
         Minecraft client = Minecraft.getInstance();
         if (key.equals(client.options.keyAttack))
         {
-            return getDisplayComponentForUseOrAttackKey(key, ClickCounter.getLeftCps(), "text.tiptapshow.lmb");
+            return getDisplayComponentForUseOrAttackKey(key, ClickCounter.getLeftCps());
         }
         else if (key.equals(client.options.keyUse))
         {
-            return getDisplayComponentForUseOrAttackKey(key, ClickCounter.getRightCps(), "text.tiptapshow.rmb");
+            return getDisplayComponentForUseOrAttackKey(key, ClickCounter.getRightCps());
         }
         else if (key.equals(client.options.keyJump))
         {
             return "{jumpKey}";
         }
-        else
-        {
-            return key.getTranslatedKeyMessage().getString().toUpperCase();
-        }
+        return getKeyName(key);
     }
 
-    private static String getDisplayComponentForUseOrAttackKey(KeyMapping key, int clicks, String label)
+    private static String getDisplayComponentForUseOrAttackKey(KeyMapping key, int clicks)
     {
-        String lmbString = Component.translatable("text.tiptapshow.lmb").getString();
-        String rmbString = Component.translatable("text.tiptapshow.rmb").getString();
+        String name = getKeyName(key);
         if (!shouldRenderCps(clicks))
         {
-            if (key.isDefault())
-            {
-                return Component.translatable(label).getString();
-            }
-            else
-            {
-                if (key.matchesMouse(leftClick))
-                {
-                    return lmbString;
-                }
-                else if (key.matchesMouse(rightClick))
-                {
-                    return rmbString;
-                }
-                return key.getTranslatedKeyMessage().getString().toUpperCase();
-            }
+            return name;
         }
-        else
-        {
-            if (key.isDefault())
-            {
-                return Component.translatable(label).getString() + "\n" + clicks + " " + Component.translatable("text.tiptapshow.cps").getString();
-            }
-            else
-            {
-                if (key.matchesMouse(leftClick))
-                {
-                    return lmbString + "\n" + clicks + " " + Component.translatable("text.tiptapshow.cps").getString();
-                }
-                else if (key.matchesMouse(rightClick))
-                {
-                    return rmbString + "\n" + clicks + " " + Component.translatable("text.tiptapshow.cps").getString();
-                }
-                return key.getTranslatedKeyMessage().getString().toUpperCase() + "\n" + clicks + " " + Component.translatable("text.tiptapshow.cps").getString();
-            }
-        }
-    }
-    //?} else {
-    /*private static String getDisplayComponent(KeyBinding key)
-    {
-        if (key.equals(Minecraft.getInstance().options.attackKey))
-        {
-            return getDisplayComponentForUseOrAttackKey(key, ClickCounter.getLeftCps(), "text.tiptapshow.lmb");
-        }
-        else if (key.equals(Minecraft.getInstance().options.useKey))
-        {
-            return getDisplayComponentForUseOrAttackKey(key, ClickCounter.getRightCps(), "text.tiptapshow.rmb");
-        }
-        else if (key.equals(Minecraft.getInstance().options.jumpKey))
-        {
-            return "{jumpKey}";
-        }
-        else
-        {
-            return key.getBoundKeyLocalizedComponent().getString().toUpperCase();
-        }
+        return name + "\n" + clicks + " " + Component.translatable("text.tiptapshow.cps").getString();
     }
 
-    private static String getDisplayComponentForUseOrAttackKey(KeyBinding key, int clicks, String label)
+    private static String getKeyName(KeyMapping key)
     {
-        String lmbString = Component.translatable("text.tiptapshow.lmb").getString();
-        String rmbString = Component.translatable("text.tiptapshow.rmb").getString();
-        if (!shouldRenderCps(clicks))
+        return switch (key.saveString())
         {
-            if (key.isDefault())
-            {
-                return Component.translatable(label).getString();
-            }
-            else
-            {
-                if (key.matchesMouse(/^? >=1.21.9 {^/ leftClick /^?} else {^/ /^0 ^//^?}^/))
-                {
-                    return lmbString;
-                }
-                else if (key.matchesMouse(/^? >=1.21.9 {^/ rightClick /^?} else {^/ /^1 ^//^?}^/))
-                {
-                    return rmbString;
-                }
-                return key.getBoundKeyLocalizedComponent().getString().toUpperCase();
-            }
-        }
-        else
-        {
-            if (key.isDefault())
-            {
-                return Component.translatable(label).getString() + "\n" + clicks + " " + Component.translatable("text.tiptapshow.cps").getString();
-            }
-            else
-            {
-                if (key.matchesMouse(/^? >=1.21.9 {^/ leftClick /^?} else {^/ /^0 ^//^?}^/))
-                {
-                    return lmbString + "\n" + clicks + " " + Component.translatable("text.tiptapshow.cps").getString();
-                }
-                else if (key.matchesMouse(/^? >=1.21.9 {^/ rightClick /^?} else {^/ /^1 ^//^?}^/))
-                {
-                    return rmbString + "\n" + clicks + " " + Component.translatable("text.tiptapshow.cps").getString();
-                }
-                return key.getBoundKeyLocalizedComponent().getString().toUpperCase() + "\n" + clicks + " " + Component.translatable("text.tiptapshow.cps").getString();
-            }
-        }
+            case "key.mouse.left" -> Component.translatable("text.tiptapshow.lmb").getString();
+            case "key.mouse.right" -> Component.translatable("text.tiptapshow.rmb").getString();
+            default -> key.getTranslatedKeyMessage().getString().toUpperCase();
+        };
     }
-    *///?}
 
     private static boolean shouldRenderCps(int clicks)
     {
@@ -338,11 +186,7 @@ public class RenderableButton
         if (framesToSkip <= rainbowFramesSkipped)
         {
             cachedRainbowColors.clear();
-            //? if >=26.1 {
             lastUsedRainbowMillis += 1000 / Math.max(Minecraft.getInstance().getFps(), 60);
-            //?} else {
-            /*lastUsedRainbowMillis += 1000 / Math.max(Minecraft.getInstance().getCurrentFps(), 60);
-             *///?}
             rainbowFramesSkipped = 0;
         }
         rainbowFramesSkipped++;

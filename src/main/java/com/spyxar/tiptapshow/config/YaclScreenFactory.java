@@ -1,17 +1,10 @@
-//~ component_text
-//~ minecraft_minecraftclient
 package com.spyxar.tiptapshow.config;
 
 import dev.isxander.yacl3.api.*;
 import dev.isxander.yacl3.api.controller.*;
-import net.minecraft.network.chat.Component;
 import net.minecraft.client.Minecraft;
-//? if >=26.1 {
 import net.minecraft.client.gui.screens.Screen;
-//?} else {
-
-/*import net.minecraft.client.gui.screen.Screen;
- *///?}
+import net.minecraft.network.chat.Component;
 
 import java.awt.*;
 
@@ -123,40 +116,25 @@ public class YaclScreenFactory
                                 .binding(TipTapShowConfig.CONFIG.defaults().displayFactor, () -> TipTapShowConfig.CONFIG.instance().displayFactor, newVal -> TipTapShowConfig.CONFIG.instance().displayFactor = newVal)
                                 .controller(opt -> DoubleSliderControllerBuilder.create(opt).range(1D, 10D).step(0.1D))
                                 .build())
-                        //? if >=26.1 {
                         .option(Option.<Integer>createBuilder()
                                 .name(Component.translatable("config.tiptapshow.option.horizontalslider"))
                                 .description(OptionDescription.of(Component.translatable("config.tiptapshow.description.horizontalslider")))
                                 .binding(TipTapShowConfig.CONFIG.defaults().horizontalSlider, () -> TipTapShowConfig.CONFIG.instance().horizontalSlider, newVal -> TipTapShowConfig.CONFIG.instance().horizontalSlider = newVal)
-                                .controller(opt -> IntegerSliderControllerBuilder.create(opt).range(0, Minecraft.getInstance().getWindow().getGuiScale() * Minecraft.getInstance().getWindow().getGuiScaledWidth()).step(1))
+                                .controller(opt -> IntegerSliderControllerBuilder.create(opt).range(0, (int) Minecraft.getInstance().getWindow().getGuiScale() * Minecraft.getInstance().getWindow().getGuiScaledWidth()).step(1))
                                 .build())
                         .option(Option.<Integer>createBuilder()
                                 .name(Component.translatable("config.tiptapshow.option.verticalslider"))
                                 .description(OptionDescription.of(Component.translatable("config.tiptapshow.description.verticalslider")))
                                 .binding(TipTapShowConfig.CONFIG.defaults().verticalSlider, () -> TipTapShowConfig.CONFIG.instance().verticalSlider, newVal -> TipTapShowConfig.CONFIG.instance().verticalSlider = newVal)
-                                .controller(opt -> IntegerSliderControllerBuilder.create(opt).range(0, Minecraft.getInstance().getWindow().getGuiScale() * Minecraft.getInstance().getWindow().getGuiScaledHeight()).step(1))
+                                .controller(opt -> IntegerSliderControllerBuilder.create(opt).range(0, (int) Minecraft.getInstance().getWindow().getGuiScale() * Minecraft.getInstance().getWindow().getGuiScaledHeight()).step(1))
                                 .build())
-                        //?} else {
-                        /*.option(Option.<Integer>createBuilder()
-                                .name(Component.translatable("config.tiptapshow.option.horizontalslider"))
-                                .description(OptionDescription.of(Component.translatable("config.tiptapshow.description.horizontalslider")))
-                                .binding(TipTapShowConfig.CONFIG.defaults().horizontalSlider, () -> TipTapShowConfig.CONFIG.instance().horizontalSlider, newVal -> TipTapShowConfig.CONFIG.instance().horizontalSlider = newVal)
-                                .controller(opt -> IntegerSliderControllerBuilder.create(opt).range(0, /^? =1.21.4 {^//^(int)^//^?}^/Minecraft.getInstance().getWindow().getScaleFactor() * Minecraft.getInstance().getWindow().getScaledWidth()).step(1))
-                                .build())
-                        .option(Option.<Integer>createBuilder()
-                                .name(Component.translatable("config.tiptapshow.option.verticalslider"))
-                                .description(OptionDescription.of(Component.translatable("config.tiptapshow.description.verticalslider")))
-                                .binding(TipTapShowConfig.CONFIG.defaults().verticalSlider, () -> TipTapShowConfig.CONFIG.instance().verticalSlider, newVal -> TipTapShowConfig.CONFIG.instance().verticalSlider = newVal)
-                                .controller(opt -> IntegerSliderControllerBuilder.create(opt).range(0, /^? =1.21.4 {^//^(int)^//^?}^/Minecraft.getInstance().getWindow().getScaleFactor() * Minecraft.getInstance().getWindow().getScaledHeight()).step(1))
-                                .build())
-                        *///?}
                         //ToDo: Use Component.translatable
                         .option(ButtonOption.createBuilder()
                                 .name(Component.literal("Change position"))
                                 .description(OptionDescription.of(Component.literal("Click this button to open a GUI to position the overlay")))
                                 .text(Component.literal("Open"))
                                 // ToDo: set yaclScreen as previous parameter? Have to make sure horizontal/vertical slider values change according to PositionGui though
-                                .action((yaclScreen, buttonOption) -> Minecraft.getInstance()/*? >=26.2 {*/.gui/*?}*/.setScreen(new PositionGui(null)))
+                                .action((yaclScreen, buttonOption) -> Minecraft.getInstance().gui.setScreen(new PositionGui(null)))
                                 .build())
                         .group(OptionGroup.createBuilder()
                                 .name(Component.translatable("config.tiptapshow.categories.keydisplay"))
