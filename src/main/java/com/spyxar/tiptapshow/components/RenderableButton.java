@@ -14,6 +14,8 @@ import java.util.Map;
 
 public class RenderableButton
 {
+    private static final int CORNER_RADIUS = 5;
+
     private final int x;
     private final int y;
     private final int width;
@@ -39,88 +41,98 @@ public class RenderableButton
 
     public void draw(GuiGraphicsExtractor context)
     {
-        boolean isPressed = key.isDown();
-        int fillColor = isPressed ? TipTapShowConfig.CONFIG.instance().pressedBackgroundColor.getRGB() : TipTapShowConfig.CONFIG.instance().backgroundColor.getRGB();
+        TipTapShowConfig config = TipTapShowConfig.CONFIG.instance();
+        int fillColor = key.isDown() ? config.pressedBackgroundColor.getRGB() : config.backgroundColor.getRGB();
         int textColor;
-        if (TipTapShowConfig.CONFIG.instance().rainbowMode)
+        if (config.rainbowMode)
         {
-            maybeClearRainbowCache();
             textColor = getRainbowColor(this.x);
         }
-        else if (isPressed)
+        else if (key.isDown())
         {
-            textColor = TipTapShowConfig.CONFIG.instance().pressedKeyColor.getRGB();
+            textColor = config.pressedKeyColor.getRGB();
         }
         else
         {
-            textColor = TipTapShowConfig.CONFIG.instance().keyColor.getRGB();
+            textColor = config.keyColor.getRGB();
         }
 
-        //ToDo: Temporarily disabled until rounded backgrounds are fixed for every version (Ref: YaclScreenFactory:87)
-//        if (TipTapShowConfig.CONFIG.instance().roundedBackground)
-//        {
-//            int red = fillColor & 0xff;
-//            int green = (fillColor >> 8) & 0xff;
-//            int blue = (fillColor >> 16) & 0xff;
-//            int alpha = (fillColor >> 24) & 0xff;
-//            //? if =1.21.4 {
-//            /*// Swapping blue and red seems to produce the correct color somehow
-//            Renderer2d.renderRoundedQuad(context.getMatrices(), new Color(blue / 255.0f, green / 255.0f, red / 255.0f, alpha / 255.0f), x, y, x+width, y+height, 5, 5);
-//            *///?} else {
-//            ExtendedDrawContext.drawRoundedRect(context, x, y, width, height, new Vector4f(5), new me.x150.renderer.util.Color(red / 255.0f, green / 255.0f, blue / 255.0f, alpha / 255.0f));
-//            //?}
-//        }
-//        else
-//        {
-//            context.fill(x, y, x + width, y + height, fillColor);
-//        }
-        context.fill(x, y, x + width, y + height, fillColor);
+        if (config.roundedBackground)
+        {
+            drawRoundedBackground(context, fillColor);
+        }
+        else
+        {
+            context.fill(x, y, x + width, y + height, fillColor);
+        }
 
         if (displayComponent.equals("{jumpKey}"))
         {
-            renderJump(context, this, textColor);
-            return;
+            drawJump(context, textColor);
         }
+        else
+        {
+            drawLines(context, displayComponent.split("\n"), textColor);
+        }
+    }
 
+    private void drawRoundedBackground(GuiGraphicsExtractor context, int color)
+    {
+        // The parts may not overlap, that would be visible as the color can be translucent
+        context.fill(x, y + CORNER_RADIUS, x + width, y + height - CORNER_RADIUS, color);
+        for (int i = 0; i < CORNER_RADIUS; i++)
+        {
+            double distance = CORNER_RADIUS - i - 0.5;
+            int inset = CORNER_RADIUS - (int) Math.round(Math.sqrt(CORNER_RADIUS * CORNER_RADIUS - distance * distance));
+            context.fill(x + inset, y + i, x + width - inset, y + i + 1, color);
+            context.fill(x + inset, y + height - i - 1, x + width - inset, y + height - i, color);
+        }
+    }
+
+    private void drawJump(GuiGraphicsExtractor context, int textColor)
+    {
+        int lineWidth = (int) (width * 0.6);
+        float centerX = width / 2F + x;
+        int bottom = (int) (height / 2F + y);
+        context.fill(Math.round(centerX - lineWidth / 2F), bottom - 1, Math.round(centerX + lineWidth / 2F), bottom, textColor);
+    }
+
+    private void drawLines(GuiGraphicsExtractor context, String[] lines, int textColor)
+    {
         Font font = Minecraft.getInstance().font;
 
-        //ToDo:
-        // When in GUI scale 1, the RMB + CPS doesn't render correctly, not sure what causes it or how to fix
-        // When only rendering the first line (CpsType NEVER/ON_CLICK) it's fine
-        //ToDo:
-        // Component does not scale (properly) when using a displayFactor other than 1 (#7)
-        if (displayComponent.contains("\n"))
+        // Long key names are shrunk to stay within the button
+        float scale = (float) TipTapShowConfig.CONFIG.instance().displayFactor;
+        for (String line : lines)
         {
-            String[] splitComponent = displayComponent.split("\n", 2);
-            String firstLine = splitComponent[0];
-            String secondLine = splitComponent[1];
-            float firstLineX = width / 2F + x - font.width(firstLine) / 2F;
-            float secondLineX = width / 2F + x - font.width(secondLine) / 2F;
-            float lineY = height / 2F + y - font.lineHeight * 2 / 2F;
-
-            renderComponent(context, firstLine, firstLineX, lineY, textColor);
-            renderComponent(context, secondLine, secondLineX, lineY + font.lineHeight, textColor);
-            return;
+            scale = Math.min(scale, (width - 2F) / Math.max(1, font.width(line)));
         }
 
-        int letterWidth = font.width(displayComponent);
-        float lineX = width / 2F + x - letterWidth / 2F;
-        float lineY = height / 2F + y - font.lineHeight / 2F;
-
-        renderComponent(context, displayComponent, lineX, lineY, textColor);
+        float lineHeight = font.lineHeight * scale;
+        float top = y + (height - lineHeight * lines.length) / 2F;
+        for (int i = 0; i < lines.length; i++)
+        {
+            float left = x + (width - font.width(lines[i]) * scale) / 2F;
+            // Text has to start on a whole pixel, it gets distorted on low GUI scales otherwise
+            drawText(context, font, lines[i], (int) left, (int) (top + lineHeight * i), scale, textColor);
+        }
     }
 
-    private static void renderJump(GuiGraphicsExtractor context, RenderableButton button, int textColor)
+    private static void drawText(GuiGraphicsExtractor context, Font font, String text, int x, int y, float scale, int color)
     {
-        int letterWidth = (int) (button.width * 0.6);
-        float lineX = button.width / 2F + button.x;
-        float lineY = button.height / 2F + button.y;
-        context.fill(Math.round(lineX - letterWidth / 2F), (int) lineY - 1, Math.round(lineX + letterWidth / 2F), (int) lineY, textColor);
-    }
+        //? if >=1.21.8 {
+        context.pose().pushMatrix();
+        context.pose().translate(x, y);
+        context.pose().scale(scale, scale);
+        //?} else {
+        /*context.pose().pushPose();
+        context.pose().translate(x, y, 0);
+        context.pose().scale(scale, scale, 1);
+        *///?}
 
-    private static void renderComponent(GuiGraphicsExtractor context, String text, float lineX, float lineY, int textColor)
-    {
-        context.text(Minecraft.getInstance().font, text, (int) lineX, (int) lineY, textColor, TipTapShowConfig.CONFIG.instance().keyShadow);
+        context.text(font, text, 0, 0, color, TipTapShowConfig.CONFIG.instance().keyShadow);
+
+        context.pose()./*? if >=1.21.8 {*/popMatrix()/*?} else {*/ /*popPose()*//*?}*/;
     }
 
     private static String getDisplayComponent(KeyMapping key)
@@ -168,27 +180,20 @@ public class RenderableButton
 
     public int getRainbowColor(double offset)
     {
-        if (cachedRainbowColors.containsKey(this.displayComponent))
-        {
-            return cachedRainbowColors.get(this.displayComponent);
-        }
-
-        float hue = (float) (lastUsedRainbowMillis % 1000L / 1000.0) + (float) (this.width + offset / this.width * (TipTapShowConfig.CONFIG.instance().rainbowOffset / 10.0));
-        int newColor = Color.HSBtoRGB(hue, 1.0f, 1.0f);
-        cachedRainbowColors.put(this.displayComponent, newColor);
-        return newColor;
+        return cachedRainbowColors.computeIfAbsent(displayComponent, text -> {
+            float hue = (float) (lastUsedRainbowMillis % 1000L / 1000.0) + (float) (this.width + offset / this.width * (TipTapShowConfig.CONFIG.instance().rainbowOffset / 10.0));
+            return Color.HSBtoRGB(hue, 1.0f, 1.0f);
+        });
     }
 
-    public void maybeClearRainbowCache()
+    public static void updateRainbow()
     {
-        //ToDo: this 7 should be dynamic, based on amount of keys displayed
-        int framesToSkip = (5 + 1 - TipTapShowConfig.CONFIG.instance().rainbowSpeed) * 7;
-        if (framesToSkip <= rainbowFramesSkipped)
+        rainbowFramesSkipped++;
+        if (rainbowFramesSkipped > 5 - TipTapShowConfig.CONFIG.instance().rainbowSpeed)
         {
             cachedRainbowColors.clear();
             lastUsedRainbowMillis += 1000 / Math.max(Minecraft.getInstance().getFps(), 60);
             rainbowFramesSkipped = 0;
         }
-        rainbowFramesSkipped++;
     }
 }

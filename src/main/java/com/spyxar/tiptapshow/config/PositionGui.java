@@ -102,9 +102,9 @@ public class PositionGui extends Screen
 
         overlayWidth = rows.getFirst().getWidth();
         overlayHeight = 0;
+        KeystrokeOverlay.drawRows(context, rows);
         for (Row row : rows)
         {
-            row.draw(context);
             overlayHeight += row.getHeight();
         }
 

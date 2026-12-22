@@ -1,5 +1,6 @@
 package com.spyxar.tiptapshow;
 
+import com.spyxar.tiptapshow.components.RenderableButton;
 import com.spyxar.tiptapshow.components.Row;
 import com.spyxar.tiptapshow.config.PositionGui;
 import com.spyxar.tiptapshow.config.TipTapShowConfig;
@@ -54,7 +55,13 @@ public class KeystrokeOverlay
         }
 
         int guiScale = (int) client.getWindow().getGuiScale();
-        for (Row row : createRows(config.horizontalSlider / guiScale, config.verticalSlider / guiScale))
+        drawRows(context, createRows(config.horizontalSlider / guiScale, config.verticalSlider / guiScale));
+    }
+
+    public static void drawRows(GuiGraphicsExtractor context, List<Row> rows)
+    {
+        RenderableButton.updateRainbow();
+        for (Row row : rows)
         {
             row.draw(context);
         }

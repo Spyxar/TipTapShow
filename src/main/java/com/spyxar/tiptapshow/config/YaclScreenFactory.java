@@ -77,7 +77,6 @@ public class YaclScreenFactory
                                 .description(OptionDescription.of(Component.translatable("config.tiptapshow.description.roundedbackground")))
                                 .binding(TipTapShowConfig.CONFIG.defaults().roundedBackground, () -> TipTapShowConfig.CONFIG.instance().roundedBackground, newVal -> TipTapShowConfig.CONFIG.instance().roundedBackground = newVal)
                                 .controller(TickBoxControllerBuilder::create)
-                                .available(false)
                                 .build())
                         .option(Option.<Boolean>createBuilder()
                                 .name(Component.translatable("config.tiptapshow.option.renderindebughud"))
