@@ -35,11 +35,11 @@
   "depends": {
     "fabricloader": ">=${loader_version}",
     "minecraft": "~${minecraft_version}",
-    "fabric-api": "*"
+    "fabric-api": "*",
+    "yet_another_config_lib_v3": "*"
   },
   "suggests": {
-    "modmenu": "*",
-    "yet_another_config_lib_v3": "*"
+    "modmenu": "*"
   },
   "custom": {
     "modmenu": {
