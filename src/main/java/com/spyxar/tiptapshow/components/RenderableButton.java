@@ -1,54 +1,54 @@
 package com.spyxar.tiptapshow.components;
 
-import com.spyxar.tiptapshow.ClickCounter;
 import com.spyxar.tiptapshow.config.TipTapShowConfig;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.network.chat.Component;
 
 import java.awt.*;
-import java.util.HashMap;
-import java.util.Map;
 
 public class RenderableButton
 {
     private static final int CORNER_RADIUS = 5;
+    private static final int DISABLED_BACKGROUND_COLOR = 0xAA3C3C3C;
+    private static final int DISABLED_KEY_COLOR = 0xFF8C8C8C;
 
     private final int x;
     private final int y;
     private final int width;
     private final int height;
 
-    private final KeyMapping key;
-    private final String displayComponent;
-
-    private static final Map<String, Integer> cachedRainbowColors = new HashMap<>();
+    private final DisplayedKey key;
+    private final boolean disabled;
 
     private static long lastUsedRainbowMillis = 0;
     private static int rainbowFramesSkipped = 0;
 
-    public RenderableButton(int x, int y, int width, int height, KeyMapping key)
+    public RenderableButton(int x, int y, int width, int height, DisplayedKey key, boolean disabled)
     {
         this.x = x;
         this.y = y;
         this.width = width;
         this.height = height;
         this.key = key;
-        this.displayComponent = getDisplayComponent(key);
+        this.disabled = disabled;
     }
 
     public void draw(GuiGraphicsExtractor context)
     {
         TipTapShowConfig config = TipTapShowConfig.CONFIG.instance();
-        int fillColor = key.isDown() ? config.pressedBackgroundColor.getRGB() : config.backgroundColor.getRGB();
+        int fillColor = key.isPressed() ? config.pressedBackgroundColor.getRGB() : config.backgroundColor.getRGB();
         int textColor;
-        if (config.rainbowMode)
+        if (disabled)
+        {
+            fillColor = DISABLED_BACKGROUND_COLOR;
+            textColor = DISABLED_KEY_COLOR;
+        }
+        else if (config.rainbowMode)
         {
             textColor = getRainbowColor(this.x);
         }
-        else if (key.isDown())
+        else if (key.isPressed())
         {
             textColor = config.pressedKeyColor.getRGB();
         }
@@ -66,19 +66,24 @@ public class RenderableButton
             context.fill(x, y, x + width, y + height, fillColor);
         }
 
-        if (displayComponent.equals("{jumpKey}"))
+        if (key.text().equals(DisplayedKey.JUMP_TEXT))
         {
             drawJump(context, textColor);
         }
         else
         {
-            drawLines(context, displayComponent.split("\n"), textColor);
+            drawLines(context, getLines(), textColor);
         }
+    }
+
+    public boolean contains(double mouseX, double mouseY)
+    {
+        return mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height;
     }
 
     private void drawRoundedBackground(GuiGraphicsExtractor context, int color)
     {
-        // The parts may not overlap, that would be visible as the color can be translucent
+        // Parts can't overlap, that would be visible when the color is translucent
         context.fill(x, y + CORNER_RADIUS, x + width, y + height - CORNER_RADIUS, color);
         for (int i = 0; i < CORNER_RADIUS; i++)
         {
@@ -102,7 +107,7 @@ public class RenderableButton
         Font font = Minecraft.getInstance().font;
 
         // Long key names are shrunk to stay within the button
-        float scale = (float) TipTapShowConfig.CONFIG.instance().displayFactor;
+        float scale = (float) Math.min(TipTapShowConfig.CONFIG.instance().displayFactor, (height - 2.0) / (font.lineHeight * lines.length));
         for (String line : lines)
         {
             scale = Math.min(scale, (width - 2F) / Math.max(1, font.width(line)));
@@ -116,6 +121,17 @@ public class RenderableButton
             // Text has to start on a whole pixel, it gets distorted on low GUI scales otherwise
             drawText(context, font, lines[i], (int) left, (int) (top + lineHeight * i), scale, textColor);
         }
+    }
+
+    private String[] getLines()
+    {
+        String[] lines = key.text().split("\n", 2);
+        double nameWidth = Minecraft.getInstance().font.width(lines[0]) * TipTapShowConfig.CONFIG.instance().displayFactor;
+        if (nameWidth > width - 2)
+        {
+            lines[0] = lines[0].replace(' ', '\n');
+        }
+        return String.join("\n", lines).split("\n");
     }
 
     private static void drawText(GuiGraphicsExtractor context, Font font, String text, int x, int y, float scale, int color)
@@ -135,55 +151,12 @@ public class RenderableButton
         context.pose()./*? if >=1.21.8 {*/popMatrix()/*?} else {*/ /*popPose()*//*?}*/;
     }
 
-    private static String getDisplayComponent(KeyMapping key)
+    private static int getRainbowColor(int x)
     {
-        Minecraft client = Minecraft.getInstance();
-        if (key.equals(client.options.keyAttack))
-        {
-            return getDisplayComponentForUseOrAttackKey(key, ClickCounter.getLeftCps());
-        }
-        else if (key.equals(client.options.keyUse))
-        {
-            return getDisplayComponentForUseOrAttackKey(key, ClickCounter.getRightCps());
-        }
-        else if (key.equals(client.options.keyJump))
-        {
-            return "{jumpKey}";
-        }
-        return getKeyName(key);
-    }
-
-    private static String getDisplayComponentForUseOrAttackKey(KeyMapping key, int clicks)
-    {
-        String name = getKeyName(key);
-        if (!shouldRenderCps(clicks))
-        {
-            return name;
-        }
-        return name + "\n" + clicks + " " + Component.translatable("text.tiptapshow.cps").getString();
-    }
-
-    private static String getKeyName(KeyMapping key)
-    {
-        return switch (key.saveString())
-        {
-            case "key.mouse.left" -> Component.translatable("text.tiptapshow.lmb").getString();
-            case "key.mouse.right" -> Component.translatable("text.tiptapshow.rmb").getString();
-            default -> key.getTranslatedKeyMessage().getString().toUpperCase();
-        };
-    }
-
-    private static boolean shouldRenderCps(int clicks)
-    {
-        return TipTapShowConfig.CONFIG.instance().cpsType == TipTapShowConfig.CpsType.ALWAYS || (TipTapShowConfig.CONFIG.instance().cpsType == TipTapShowConfig.CpsType.ON_CLICK && clicks != 0);
-    }
-
-    public int getRainbowColor(double offset)
-    {
-        return cachedRainbowColors.computeIfAbsent(displayComponent, text -> {
-            float hue = (float) (lastUsedRainbowMillis % 1000L / 1000.0) + (float) (this.width + offset / this.width * (TipTapShowConfig.CONFIG.instance().rainbowOffset / 10.0));
-            return Color.HSBtoRGB(hue, 1.0f, 1.0f);
-        });
+        TipTapShowConfig config = TipTapShowConfig.CONFIG.instance();
+        double time = lastUsedRainbowMillis % 1000L / 1000.0;
+        double offset = x / (KeySize.LARGE.getWidth() * config.displayFactor) * (config.rainbowOffset / 10.0);
+        return Color.HSBtoRGB((float) (time - offset), 1.0f, 1.0f);
     }
 
     public static void updateRainbow()
@@ -191,7 +164,6 @@ public class RenderableButton
         rainbowFramesSkipped++;
         if (rainbowFramesSkipped > 5 - TipTapShowConfig.CONFIG.instance().rainbowSpeed)
         {
-            cachedRainbowColors.clear();
             lastUsedRainbowMillis += 1000 / Math.max(Minecraft.getInstance().getFps(), 60);
             rainbowFramesSkipped = 0;
         }

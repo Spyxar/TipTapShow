@@ -14,6 +14,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.List;
+import java.util.Map;
 
 public class TipTapShowConfig
 {
@@ -52,9 +53,9 @@ public class TipTapShowConfig
     @SerialEntry
     public boolean rainbowMode = false;
     @SerialEntry
-    public int rainbowOffset = 9;
+    public int rainbowOffset = 1;
     @SerialEntry
-    public int rainbowSpeed = 4;
+    public int rainbowSpeed = 3;
     @SerialEntry
     public boolean roundedBackground = false;
     @SerialEntry
@@ -79,6 +80,12 @@ public class TipTapShowConfig
     public boolean showJump = true;
     @SerialEntry
     public boolean showClick = true;
+    @SerialEntry
+    public List<String> customKeys = List.of();
+    @SerialEntry
+    public List<String> disabledKeys = List.of();
+    @SerialEntry
+    public Map<String, KeyLayout> keyLayouts = Map.of();
 
     public TipTapShowConfig()
     {

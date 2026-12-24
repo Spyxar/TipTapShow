@@ -2,6 +2,7 @@ package com.spyxar.tiptapshow.mixin;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.spyxar.tiptapshow.ClickCounter;
+import com.spyxar.tiptapshow.CustomKeys;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 //? if >=1.21.10
@@ -24,6 +25,7 @@ public class MouseMixin
     public void tiptapshow$onMouseButton(long window, int button, int action, int mods, CallbackInfo ci)
     {
     *///?}
+        CustomKeys.setMouseButtonPressed(button, action == InputConstants.PRESS);
         if (action != InputConstants.PRESS)
         {
             return;

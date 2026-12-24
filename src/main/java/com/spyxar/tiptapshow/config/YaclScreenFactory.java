@@ -1,5 +1,6 @@
 package com.spyxar.tiptapshow.config;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.isxander.yacl3.api.*;
 import dev.isxander.yacl3.api.controller.*;
 import net.minecraft.client.Minecraft;
@@ -7,6 +8,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 import java.awt.*;
+import java.util.List;
 
 public class YaclScreenFactory
 {
@@ -25,6 +27,39 @@ public class YaclScreenFactory
                 .binding(TipTapShowConfig.CONFIG.defaults().verticalSlider, () -> TipTapShowConfig.CONFIG.instance().verticalSlider, newVal -> TipTapShowConfig.CONFIG.instance().verticalSlider = newVal)
                 .controller(opt -> IntegerSliderControllerBuilder.create(opt).range(0, (int) Minecraft.getInstance().getWindow().getGuiScale() * Minecraft.getInstance().getWindow().getGuiScaledHeight()).step(1))
                 .build();
+        Option<Double> displayFactor = Option.<Double>createBuilder()
+                .name(Component.translatable("config.tiptapshow.option.displayfactor"))
+                .description(OptionDescription.of(Component.translatable("config.tiptapshow.description.displayfactor")))
+                .binding(TipTapShowConfig.CONFIG.defaults().displayFactor, () -> TipTapShowConfig.CONFIG.instance().displayFactor, newVal -> TipTapShowConfig.CONFIG.instance().displayFactor = newVal)
+                .controller(opt -> DoubleSliderControllerBuilder.create(opt).range(1D, 3D).step(0.1D))
+                .build();
+        Option<Boolean> showMovement = Option.<Boolean>createBuilder()
+                .name(Component.translatable("config.tiptapshow.option.showmovement"))
+                .description(OptionDescription.of(Component.translatable("config.tiptapshow.description.showmovement")))
+                .binding(TipTapShowConfig.CONFIG.defaults().showMovement, () -> TipTapShowConfig.CONFIG.instance().showMovement, newVal -> TipTapShowConfig.CONFIG.instance().showMovement = newVal)
+                .controller(TickBoxControllerBuilder::create)
+                .build();
+        Option<Boolean> showJump = Option.<Boolean>createBuilder()
+                .name(Component.translatable("config.tiptapshow.option.showjump"))
+                .description(OptionDescription.of(Component.translatable("config.tiptapshow.description.showjump")))
+                .binding(TipTapShowConfig.CONFIG.defaults().showJump, () -> TipTapShowConfig.CONFIG.instance().showJump, newVal -> TipTapShowConfig.CONFIG.instance().showJump = newVal)
+                .controller(TickBoxControllerBuilder::create)
+                .build();
+        Option<Boolean> showClick = Option.<Boolean>createBuilder()
+                .name(Component.translatable("config.tiptapshow.option.showclick"))
+                .description(OptionDescription.of(Component.translatable("config.tiptapshow.description.showclick")))
+                .binding(TipTapShowConfig.CONFIG.defaults().showClick, () -> TipTapShowConfig.CONFIG.instance().showClick, newVal -> TipTapShowConfig.CONFIG.instance().showClick = newVal)
+                .controller(TickBoxControllerBuilder::create)
+                .build();
+        ListOption<String> customKeys = ListOption.<String>createBuilder()
+                .name(Component.translatable("config.tiptapshow.option.customkeys"))
+                .description(OptionDescription.of(Component.translatable("config.tiptapshow.description.customkeys")))
+                .binding(TipTapShowConfig.CONFIG.defaults().customKeys, () -> TipTapShowConfig.CONFIG.instance().customKeys, newVal -> TipTapShowConfig.CONFIG.instance().customKeys = newVal)
+                .customController(KeyController::new)
+                .initial(InputConstants.UNKNOWN.getName())
+                .insertEntriesAtEnd(true)
+                .build();
+        List<Option<?>> layoutOptions = List.of(displayFactor, horizontalSlider, verticalSlider, showMovement, showJump, showClick, customKeys);
 
         return YetAnotherConfigLib.createBuilder()
                 .title(Component.translatable("config.tiptapshow.title"))
@@ -121,12 +156,7 @@ public class YaclScreenFactory
                                 .controller(opt -> EnumControllerBuilder.create(opt)
                                         .enumClass(TipTapShowConfig.CpsType.class))
                                 .build())
-                        .option(Option.<Double>createBuilder()
-                                .name(Component.translatable("config.tiptapshow.option.displayfactor"))
-                                .description(OptionDescription.of(Component.translatable("config.tiptapshow.description.displayfactor")))
-                                .binding(TipTapShowConfig.CONFIG.defaults().displayFactor, () -> TipTapShowConfig.CONFIG.instance().displayFactor, newVal -> TipTapShowConfig.CONFIG.instance().displayFactor = newVal)
-                                .controller(opt -> DoubleSliderControllerBuilder.create(opt).range(1D, 10D).step(0.1D))
-                                .build())
+                        .option(displayFactor)
                         .option(horizontalSlider)
                         .option(verticalSlider)
                         .option(ButtonOption.createBuilder()
@@ -134,9 +164,8 @@ public class YaclScreenFactory
                                 .description(OptionDescription.of(Component.translatable("config.tiptapshow.description.changeposition")))
                                 .text(Component.translatable("text.tiptapshow.open"))
                                 .action((yaclScreen, buttonOption) -> {
-                                    // Start at the position currently shown by the sliders, even if it was not saved yet
-                                    horizontalSlider.applyValue();
-                                    verticalSlider.applyValue();
+                                    // The position screen should show the current options, even if they were not saved yet
+                                    layoutOptions.forEach(Option::applyValue);
                                     Minecraft.getInstance().gui.setScreen(new PositionGui(yaclScreen, () -> {
                                         horizontalSlider.forgetPendingValue();
                                         verticalSlider.forgetPendingValue();
@@ -145,25 +174,11 @@ public class YaclScreenFactory
                                 .build())
                         .group(OptionGroup.createBuilder()
                                 .name(Component.translatable("config.tiptapshow.categories.keydisplay"))
-                                .option(Option.<Boolean>createBuilder()
-                                        .name(Component.translatable("config.tiptapshow.option.showmovement"))
-                                        .description(OptionDescription.of(Component.translatable("config.tiptapshow.description.showmovement")))
-                                        .binding(TipTapShowConfig.CONFIG.defaults().showMovement, () -> TipTapShowConfig.CONFIG.instance().showMovement, newVal -> TipTapShowConfig.CONFIG.instance().showMovement = newVal)
-                                        .controller(TickBoxControllerBuilder::create)
-                                        .build())
-                                .option(Option.<Boolean>createBuilder()
-                                        .name(Component.translatable("config.tiptapshow.option.showjump"))
-                                        .description(OptionDescription.of(Component.translatable("config.tiptapshow.description.showjump")))
-                                        .binding(TipTapShowConfig.CONFIG.defaults().showJump, () -> TipTapShowConfig.CONFIG.instance().showJump, newVal -> TipTapShowConfig.CONFIG.instance().showJump = newVal)
-                                        .controller(TickBoxControllerBuilder::create)
-                                        .build())
-                                .option(Option.<Boolean>createBuilder()
-                                        .name(Component.translatable("config.tiptapshow.option.showclick"))
-                                        .description(OptionDescription.of(Component.translatable("config.tiptapshow.description.showclick")))
-                                        .binding(TipTapShowConfig.CONFIG.defaults().showClick, () -> TipTapShowConfig.CONFIG.instance().showClick, newVal -> TipTapShowConfig.CONFIG.instance().showClick = newVal)
-                                        .controller(TickBoxControllerBuilder::create)
-                                        .build())
+                                .option(showMovement)
+                                .option(showJump)
+                                .option(showClick)
                                 .build())
+                        .group(customKeys)
                         .build())
                 .save(TipTapShowConfig.CONFIG::save)
                 .build()

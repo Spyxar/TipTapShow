@@ -22,8 +22,6 @@ import org.apache.logging.log4j.Logger;
 
 public class TipTapShowMod implements ModInitializer
 {
-    //ToDo features:
-    // Allow the adding of custom keys - for this to work we will likely need to write our own YACL controller and wrap that in a ListOption
     public static final String MOD_ID = "tiptapshow";
 
     public static TipTapShowMod instance = null;
